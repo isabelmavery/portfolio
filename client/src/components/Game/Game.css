@@ -1,7 +1,10 @@
 .game-container {
     --game-height: 150px;
-    --player-start-y: 209px;
     --player-start-x: 50px;
+    /* how far above the bottom of the box the player and critters stand */
+    --ground-offset: 4px;
+    --jump-height: -105px;
+    position: relative;
     height: var(--game-height);
     display: flex;
     flex-direction: column;
@@ -29,8 +32,60 @@ button.game-start {
     border-radius: 100%;
     box-shadow: var(--basic-box-shadow);
     background-color: var(--pretty-pink);
-    top: var(--player-start-y);
+    bottom: var(--ground-offset);
     left: var(--player-start-x);
+    z-index: 1;
+    transition: opacity 0.1s;
+}
+
+/* faded while invincible after a hit */
+.player-hit .player {
+    opacity: 0.4;
+}
+
+/* a little purple critter; size must match ENEMY_WIDTH/HEIGHT in Game.jsx */
+.enemy {
+    position: absolute;
+    left: 0;
+    bottom: var(--ground-offset);
+    width: 26px;
+    height: 22px;
+    border-radius: 50% 50% 6px 6px;
+    background-color: var(--pretty-purple-dark);
+    box-shadow: var(--basic-box-shadow);
+}
+
+.enemy::before,
+.enemy::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: white;
+}
+
+.enemy::before {
+    left: 6px;
+}
+
+.enemy::after {
+    left: 14px;
+}
+
+.game-lives {
+    margin-left: 8px;
+    letter-spacing: 2px;
+}
+
+.game-lives .heart {
+    color: var(--pretty-pink);
+}
+
+.game-lives .heart.empty {
+    color: var(--grey);
+    opacity: 0.4;
 }
 
 .player.jumping {
@@ -45,15 +100,15 @@ button.game-start {
 /* Credit for gravity function - https://stackoverflow.com/questions/15423736/how-to-get-a-gravity-effect-in-a-css-animation */
 @keyframes jump {
   0% {
-      top: var(--player-start-y);
+      transform: translateY(0);
       animation-timing-function: cubic-bezier(0.33333, 0.66667, 0.66667, 1);
   }
   69.0983% {
-      top: 104px;
+      transform: translateY(var(--jump-height));
       animation-timing-function: cubic-bezier(0.33333, 0, 0.66667, 0.33333);
   }
   100% {
-      top: var(--player-start-y);
+      transform: translateY(0);
   }
 }
 
